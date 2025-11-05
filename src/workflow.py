@@ -112,7 +112,7 @@ def code_analyzer(state: WorkflowState) -> WorkflowState:
         ]
         
         # Get documentation from LLM
-        response = llm(messages)
+        response = llm.invoke(messages)
         documentation = response.content
         
         # Update the state with documentation
