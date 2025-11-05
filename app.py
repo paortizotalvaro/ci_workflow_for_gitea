@@ -6,7 +6,6 @@ from typing import Dict, List, Any
 
 # Import our workflow
 from src.workflow import run_documentation_workflow
-# from src.confluence_updater import get_confluence_space_key
 
 # Load environment variables
 load_dotenv()

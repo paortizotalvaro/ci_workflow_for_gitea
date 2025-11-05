@@ -1,9 +1,9 @@
 import os
 from typing import Dict, List, Any, Annotated, TypedDict
 from dotenv import load_dotenv
-# from langchain.chat_models import ChatOpenAI
 from langgraph.graph import StateGraph, END
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_openai import AzureChatOpenAI
 
 import requests
 from pydantic import BaseModel, Field
@@ -28,17 +28,12 @@ class WorkflowState(TypedDict):
     repo_path: str
     files: List[FileInfo]
     current_file_index: int
-    # confluence_space_key: str
-    # parent_page_id: str
     completed: bool
     error: str
 
-
-from langchain_openai import AzureChatOpenAI
-
 llm = AzureChatOpenAI(
-    azure_deployment="gpt-4o",
-    api_version="2024-12-01-preview",
+    azure_deployment=os.getenv("AZURE_DEPLOYMENT"),
+    api_version=os.getenv("AZURE_API_VERSION"),
     temperature=0,
     openai_api_key=os.getenv("AZURE_OPENAI_API_KEY"),
     azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
