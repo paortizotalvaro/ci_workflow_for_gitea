@@ -54,7 +54,7 @@ packaging==24.2
 pandas==2.2.3
 pillow==11.1.0
 propcache==0.3.0
-protobuf==6.31.1
+protobuf
 pyarrow==19.0.1
 pydantic==2.10.6
 pydantic-settings==2.8.1

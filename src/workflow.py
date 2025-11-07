@@ -1,15 +1,15 @@
 import os
 from typing import Dict, List, Any, Annotated, TypedDict
 from dotenv import load_dotenv
-from langchain.chat_models import ChatOpenAI
 from langgraph.graph import StateGraph, END
-from langchain.schema import SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_openai import AzureChatOpenAI
+
 import requests
 from pydantic import BaseModel, Field
 
 # Import our modules
-from github_fetcher import fetch_repo_files, get_file_content
-from confluence_updater import create_or_update_confluence_page
+from .github_fetcher import fetch_repo_files, get_file_content
 
 # Load environment variables
 load_dotenv()
@@ -28,20 +28,20 @@ class WorkflowState(TypedDict):
     repo_path: str
     files: List[FileInfo]
     current_file_index: int
-    confluence_space_key: str
-    parent_page_id: str
     completed: bool
     error: str
 
-# Initialize our LLM
-llm = ChatOpenAI(
-    model="gpt-4",
+llm = AzureChatOpenAI(
+    azure_deployment=os.getenv("AZURE_DEPLOYMENT"),
+    api_version=os.getenv("AZURE_API_VERSION"),
     temperature=0,
-    openai_api_key=os.getenv("OPENAI_API_KEY")
+    openai_api_key=os.getenv("AZURE_OPENAI_API_KEY"),
+    azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
+    openai_api_type="azure"
 )
 
-# Define our nodes (agents)
 
+# Define our nodes (agents)
 def github_fetcher(state: WorkflowState) -> WorkflowState:
     """Fetch files from GitHub repository"""
     try:
@@ -107,7 +107,7 @@ def code_analyzer(state: WorkflowState) -> WorkflowState:
         ]
         
         # Get documentation from LLM
-        response = llm(messages)
+        response = llm.invoke(messages)
         documentation = response.content
         
         # Update the state with documentation
@@ -118,24 +118,6 @@ def code_analyzer(state: WorkflowState) -> WorkflowState:
     except Exception as e:
         return {**state, "error": f"Error in code analyzer: {str(e)}", "completed": True}
 
-def confluence_updater(state: WorkflowState) -> WorkflowState:
-    """Update documentation in Confluence"""
-    try:
-        if state.get("error"):
-            return {**state, "completed": True}
-        
-        space_key = state["confluence_space_key"]
-        parent_id = state["parent_page_id"]
-        
-        for file in state["files"]:
-            if file["documentation"]:
-                title = f"Documentation: {file['name']}"
-                content = file["documentation"]
-                create_or_update_confluence_page(space_key, title, content, parent_id)
-        
-        return {**state, "completed": True}
-    except Exception as e:
-        return {**state, "error": f"Error updating Confluence: {str(e)}", "completed": True}
 
 # Define our routing logic
 def should_continue(state: WorkflowState) -> str:
@@ -145,7 +127,7 @@ def should_continue(state: WorkflowState) -> str:
     
     current_idx = state["current_file_index"]
     if current_idx >= len(state["files"]):
-        return "confluence_updater"
+        return "end"
     
     return "code_analyzer"
 
@@ -157,12 +139,13 @@ def create_workflow() -> StateGraph:
     # Add our nodes
     workflow.add_node("github_fetcher", github_fetcher)
     workflow.add_node("code_analyzer", code_analyzer)
-    workflow.add_node("confluence_updater", confluence_updater)
     
     # Add our edges
     workflow.add_edge("github_fetcher", "code_analyzer")
-    workflow.set_conditional_edge("code_analyzer", should_continue)
-    workflow.add_edge("confluence_updater", END)
+    workflow.add_conditional_edges(
+        source="code_analyzer",
+        path=should_continue
+    )
     
     # Set the entry point
     workflow.set_entry_point("github_fetcher")
@@ -174,8 +157,6 @@ def run_documentation_workflow(
     repo_owner: str,
     repo_name: str,
     repo_path: str = "",
-    confluence_space_key: str = "DEV",
-    parent_page_id: str = os.getenv("PARENT_PAGE_ID", "")
 ) -> Dict[str, Any]:
     """
     Run the documentation workflow
@@ -200,13 +181,12 @@ def run_documentation_workflow(
         "repo_path": repo_path,
         "files": [],
         "current_file_index": 0,
-        "confluence_space_key": confluence_space_key,
-        "parent_page_id": parent_page_id,
         "completed": False,
         "error": ""
     }
-    
+
+    compiled_workflow = workflow.compile()
     # Run the workflow
-    result = workflow.invoke(initial_state)
+    result = compiled_workflow.invoke(initial_state)
     
     return result

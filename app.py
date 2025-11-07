@@ -6,7 +6,6 @@ from typing import Dict, List, Any
 
 # Import our workflow
 from src.workflow import run_documentation_workflow
-from src.confluence_updater import get_confluence_space_key
 
 # Load environment variables
 load_dotenv()
@@ -58,30 +57,17 @@ with st.sidebar:
     st.markdown("### GitHub Settings")
     github_token = st.text_input("GitHub Token", value=os.getenv("GITHUB_TOKEN", ""), type="password")
     
-    # Confluence Configuration
-    st.markdown("### Confluence Settings")
-    confluence_url = st.text_input("Confluence URL", value=os.getenv("CONFLUENCE_URL", ""))
-    confluence_user = st.text_input("Confluence User", value=os.getenv("CONFLUENCE_USER", ""))
-    confluence_token = st.text_input("Confluence API Token", value=os.getenv("CONFLUENCE_API_TOKEN", ""), type="password")
-    confluence_space = st.text_input("Confluence Space Key", value=get_confluence_space_key())
-    parent_page_id = st.text_input("Parent Page ID", value=os.getenv("PARENT_PAGE_ID", ""))
-    
     # Save configuration
     if st.button("Save Configuration"):
         # Update environment variables (this will only be for the current session)
         os.environ["GITHUB_TOKEN"] = github_token
-        os.environ["CONFLUENCE_URL"] = confluence_url
-        os.environ["CONFLUENCE_USER"] = confluence_user
-        os.environ["CONFLUENCE_API_TOKEN"] = confluence_token
-        os.environ["CONFLUENCE_SPACE_KEY"] = confluence_space
-        os.environ["PARENT_PAGE_ID"] = parent_page_id
         
         st.success("Configuration saved for this session!")
         st.info("To permanently save this configuration, update your .env file.")
 
 # Main content
 st.markdown('<h1 class="main-header">Documentation Generator</h1>', unsafe_allow_html=True)
-st.markdown("Automatically generate technical documentation from your code and update Confluence.")
+st.markdown("Automatically generate technical documentation from your code.")
 
 # Repository information
 st.markdown('<h2 class="subheader">GitHub Repository</h2>', unsafe_allow_html=True)
@@ -108,10 +94,6 @@ with tab1:
     if st.button("Generate Documentation", type="primary", disabled=not (repo_owner and repo_name)):
         if not os.getenv("GITHUB_TOKEN"):
             st.error("GitHub token is missing. Please configure it in the sidebar.")
-        elif not (os.getenv("CONFLUENCE_URL") and os.getenv("CONFLUENCE_USER") and os.getenv("CONFLUENCE_API_TOKEN")):
-            st.error("Confluence credentials are missing. Please configure them in the sidebar.")
-        elif not os.getenv("PARENT_PAGE_ID"):
-            st.error("Confluence parent page ID is missing. Please configure it in the sidebar.")
         else:
             # Show progress
             progress_bar = st.progress(0)
@@ -127,8 +109,6 @@ with tab1:
                     repo_owner=repo_owner,
                     repo_name=repo_name,
                     repo_path=repo_path,
-                    confluence_space_key=os.getenv("CONFLUENCE_SPACE_KEY", "DEV"),
-                    parent_page_id=os.getenv("PARENT_PAGE_ID", "")
                 )
                 
                 # Update progress
@@ -139,15 +119,11 @@ with tab1:
                     st.error(f"Error: {result['error']}")
                 else:
                     file_count = len(result.get("files", []))
-                    st.markdown(f'<div class="status-box success-box">Successfully documented {file_count} files and updated Confluence!</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="status-box success-box">Successfully documented {file_count} files </div>', unsafe_allow_html=True)
                     
                     # Store files in session state for preview
                     st.session_state.files = result.get("files", [])
                     
-                    # Show link to Confluence
-                    if os.getenv("CONFLUENCE_URL") and os.getenv("PARENT_PAGE_ID"):
-                        confluence_link = f"{os.getenv('CONFLUENCE_URL')}/pages/viewpage.action?pageId={os.getenv('PARENT_PAGE_ID')}"
-                        st.markdown(f"[View documentation in Confluence]({confluence_link})")
             
             except Exception as e:
                 st.markdown(f'<div class="status-box error-box">Error: {str(e)}</div>', unsafe_allow_html=True)
