@@ -14,8 +14,8 @@ jobs:
         RUNNER_OS: ${{ runner.os }}
         EVENT_NAME: ${{ gitea.event_name }}
 
-      # use bash instead of power shell
-      shell: bash  
+      # use powershell core instead of power shell
+      shell: pwsh  
 
       # Then, use them as standard shell variables
       run: |
