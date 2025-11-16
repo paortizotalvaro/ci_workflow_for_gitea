@@ -30,6 +30,7 @@ jobs:
         with:
           repository: p.a.ortizotalvaro/print2pdf 
           path: .\tools
+          token: ${{ secrets.PAT_GITEA }}
 
       # 2.1. Verify Tools Repo's Checkout
       - name: Verify the External Repo's Checkout
@@ -39,9 +40,30 @@ jobs:
           dir .\tools
 
       # 3. Set up Python
+      # The runner should have Python and pip available for the next steps
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.14' # Or whatever version you need
 
 # For github:
 # This repo is the caller: it calls a "reusable workflow" from another repo
 # Key benefit: the reusable workflow runs in the context of the caller
 # i.e. the default working directory is the caller repo's code (github.workspace)
 # the important part would be on: workflow_call:
+
+
+
+
+## 3.1. Verify PDF Creation
+#      - name: Verify Step 3 - PDF Creation
+#        run: |
+#          echo "Verifying that the print2pdf tool ran successfully."
+#          echo "Checking for 'output.pdf' in the workspace..."
+#          if (Test-Path ${{ gitea.workspace }}\output.pdf) {
+#            echo "SUCCESS: 'output.pdf' was found!"
+#            dir ${{ gitea.workspace }}\output.pdf
+#          } else {
+#            echo "FAILURE: 'output.pdf' was NOT found."
+#            exit 1
+#          }
