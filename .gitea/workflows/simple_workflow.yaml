@@ -6,13 +6,36 @@ jobs:
   Explore-Gitea-Actions:
     runs-on: windows
     steps:
-      - run: echo "🎉 The job was automatically triggered by a ${{ gitea.event_name }} event."
-      - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by Gitea!"
-      - run: echo "🔎 The name of your branch is ${{ gitea.ref }} and your repository is ${{ gitea.repository }}."
-      - name: Check out repository code
-        uses: actions/checkout@v4
-      - run: echo "💡 The ${{ gitea.repository }} repository has been cloned to the runner."
-      - run: echo "🖥️ The workflow is now ready to test your code on the runner."
+    - name: Print Gitea Context
+      # Set all Gitea variables in the 'env' block first
+      env:
+        GIT_REPO: ${{ gitea.repository }}
+        GIT_REF: ${{ gitea.ref }}
+        RUNNER_OS: ${{ runner.os }}
+        EVENT_NAME: ${{ gitea.event_name }}
+  
+      # Then, use them as standard shell variables
+      run: |
+        echo "🎉 The job was automatically triggered by a $EVENT_NAME event."
+        echo "🐧 This job is now running on a $RUNNER_OS server hosted by Gitea!"
+        echo "🔎 The name of your branch is $GIT_REF and your repository is $GIT_REPO."
+        echo "💡 The $GIT_REPO repository has been cloned to the runner."
+        echo "🖥️ The workflow is now ready to test your code on the runner."
+
+
+
+
+
+
+
+
+      # - run: echo "🎉 The job was automatically triggered by a ${{ gitea.event_name }} event."
+      # - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by Gitea!"
+      # - run: echo "🔎 The name of your branch is ${{ gitea.ref }} and your repository is ${{ gitea.repository }}."
+      # - name: Check out repository code
+      #   uses: actions/checkout@v4
+      # - run: echo "💡 The ${{ gitea.repository }} repository has been cloned to the runner."
+      # - run: echo "🖥️ The workflow is now ready to test your code on the runner."
 #      - name: List files in the repository
 #        run: |
 #          dir ${{ gitea.workspace }}
