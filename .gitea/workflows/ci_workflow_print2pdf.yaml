@@ -28,7 +28,7 @@ jobs:
       - name: Check out the external repo's contents as tools
         uses: actions/checkout@v4
         with:
-          repository: http://localhost:3000/p.a.ortizotalvaro/print2pdf 
+          repository: p.a.ortizotalvaro/print2pdf 
           path: .\tools
 
       # 2.1. Verify Tools Repo's Checkout
@@ -37,6 +37,8 @@ jobs:
           echo "The Tools repository has been cloned to the runner."
           echo "Listing files in the .\tools directory:"
           dir .\tools
+
+      # 3. Set up Python
 
 # For github:
 # This repo is the caller: it calls a "reusable workflow" from another repo
