@@ -5,8 +5,8 @@ on: [push]
 jobs:
   Explore-Gitea-Actions:
     runs-on: windows
-    steps:
 
+    steps:
     # First step: show that everything is working well
     - name: Print Gitea Context
       # Set all Gitea variables in the 'env' block first
@@ -40,8 +40,6 @@ jobs:
     - name: Report job status
       if: always()
       run: echo "This job's status is ${{ job.status }}."
-
-
 
     # for a linux (bash) machine, in step 1
     # remove the env part because variables are accessed directly. Example:

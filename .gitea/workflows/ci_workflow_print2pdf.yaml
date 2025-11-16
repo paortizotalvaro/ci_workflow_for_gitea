@@ -1,0 +1,39 @@
+# run another repo with the contents of this repo
+# This repo will pull the contents of another repo and run them
+
+name: Print contents to a pdf file
+run-name: ${{ gitea.actor }} is triggering the repo print2pdf 🚀
+on: 
+  push:
+    branches: [ main ]
+
+jobs:
+  call-print2pdf:
+    name: Call print2pdf and run it with this repo's contents 
+    runs-on: windows
+
+    steps:
+      # 1. Check out this repo's code
+      - name: Check out Source code
+        uses: actions/checkout@v4
+
+      # 1.1. Verify repo's checkout
+      - name: Verify Repo's Checkout
+        run: |
+          echo "The repository has been cloned to the runner."
+          echo "Listing files in the workspace ${{ gitea.workspace }}:"
+          dir ${{ gitea.workspace }} 
+
+      # 2. Check out external repo
+#      - name: Check out the external repo's contents as tools
+#        uses: actions/checkout@v4
+#        with:
+#          repository: http://localhost:3000/p.a.ortizotalvaro/print2pdf 
+#          path: .\tools
+
+
+# For github:
+# This repo is the caller: it calls a "reusable workflow" from another repo
+# Key benefit: the reusable workflow runs in the context of the caller
+# i.e. the default working directory is the caller repo's code (github.workspace)
+# the important part would be on: workflow_call:
