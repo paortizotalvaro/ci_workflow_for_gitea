@@ -13,7 +13,10 @@ jobs:
         GIT_REF: ${{ gitea.ref }}
         RUNNER_OS: ${{ runner.os }}
         EVENT_NAME: ${{ gitea.event_name }}
-  
+
+      # use bash instead of power shell
+      shell: bash  
+
       # Then, use them as standard shell variables
       run: |
         echo "🎉 The job was automatically triggered by a $EVENT_NAME event."
