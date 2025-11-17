@@ -99,22 +99,45 @@ jobs:
       # in github uses: actions/upload-artifact@v4
       # but in non-GitHub platforms the last compatible version is v1
       # This older version uses a different upload method that is compatible with Gitea's artifact system.
-      - name: Upload PDF artifact
-        uses: actions/upload-artifact@v3
-        with:
-          name: my-pdf-artifact
-          path: folder_contents.pdf
+      # This method unfortunately doesn't work
+      # @v4 is too new (it's GitHub-only).
+      # @v1 is too old (this windows act runner doesn't support its runtime).
+      #- name: Upload PDF artifact
+      #  uses: actions/upload-artifact@v3
+      #  with:
+      #    name: my-pdf-artifact
+      #    path: folder_contents.pdf
 
       # 6.1. Actively verify the upload
-      - name: Verify Artifact Upload
+      # - name: Verify Artifact Upload
+      #   run: |
+      #     # This 'if' statement actively checks the output of the 'upload_step'
+      #     if ("${{ steps.upload_step.outputs.artifact-id }}") {
+      #       echo "Upload confirmed! Artifact ID is: ${{ steps.upload_step.outputs.artifact-id }}"
+      #     } else {
+      #       echo "::error::Upload failed! The upload step ran but did not return an artifact ID."
+      #       exit 1
+      #     }
+
+      # 6. Commit and push the generated PDF
+      # This is not ideal because it can cause infinite loops,
+      # it is done here because the runner does not support the runtime of upload-artifact v1
+      # and higher versions are not compatible with non-GitHub platforms.
+      - name: Commit and Push PDF
         run: |
-          # This 'if' statement actively checks the output of the 'upload_step'
-          if ("${{ steps.upload_step.outputs.artifact-id }}") {
-            echo "Upload confirmed! Artifact ID is: ${{ steps.upload_step.outputs.artifact-id }}"
-          } else {
-            echo "::error::Upload failed! The upload step ran but did not return an artifact ID."
-            exit 1
-          }
+          echo "Configuring git user..."
+          git config --global user.name "Gitea Workflow"
+          git config --global user.email "workflow@gitea.local"
+          
+          echo "Adding PDF to git..."
+          git add folder_contents.pdf
+          
+          echo "Committing the new file..."
+          # The [skip ci] is crucial to prevent the workflow from re-running!
+          git commit -m "Add generated PDF [skip ci]"
+          
+          echo "Pushing commit to the repo..."
+          git push
 
 # For github:
 # This repo is the caller: it calls a "reusable workflow" from another repo
