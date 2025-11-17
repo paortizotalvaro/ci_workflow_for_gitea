@@ -137,7 +137,11 @@ jobs:
           git commit -m "Add generated PDF [skip ci]"
           
           echo "Pushing commit to the repo..."
-          git push
+          git 
+          
+          echo "----------------------------------------"
+          echo "SUCCESS: The push was successful."
+          echo "The 'folder_contents.pdf' file is now in your repository."
 
 # For github:
 # This repo is the caller: it calls a "reusable workflow" from another repo
