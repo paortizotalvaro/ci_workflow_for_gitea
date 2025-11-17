@@ -2,7 +2,7 @@
 # This repo will pull the contents of another repo and run them
 
 name: Print contents to a pdf file
-run-name: ${{ gitea.actor }} is triggering the repo print2pdf 🐧🚀
+run-name: ${{ gitea.actor }} is triggering the repo print2pdf 🐧🚀🎉 
 on: 
   push:
     branches: [ main ]
@@ -71,6 +71,29 @@ jobs:
           echo "Listing all installed Python packages in the environment:"
           pip list
           echo "Check the list above to ensure your 'print2pdf' package and its dependencies (e.g., weasyprint, fpdf, etc.) are present."
+
+      # 5. Run the Target's script
+      - name: Run PDF script
+        run: |
+          echo "Running Python script from .\tools"
+          # Now it runs with all its dependencies installed
+          python .\tools\print_pdf.py
+
+      # 5.1. Verify PDF Creation
+      - name: Verify PDF Creation
+        run: |
+          echo "Verifying that the Python script ran and created the PDF."
+          echo "Checking for 'folder_contents.pdf' in the workspace..."
+          if (Test-Path ${{ gitea.workspace }}\folder_contents.pdf) {
+            echo "SUCCESS: 'folder_contents.pdf' was found!"
+            echo "File details:"
+            dir ${{ gitea.workspace }}\folder_contents.pdf
+          } else {
+            echo "FAILURE: 'folder_contents.pdf' was NOT found."
+            echo "Listing current directory files to help debug:"
+            dir
+            exit 1
+          }
 
 # For github:
 # This repo is the caller: it calls a "reusable workflow" from another repo
