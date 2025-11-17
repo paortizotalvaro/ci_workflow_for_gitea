@@ -96,8 +96,11 @@ jobs:
           }
 
       # 6. Upload the PDF as an artifact
+      # in github uses: actions/upload-artifact@v4
+      # but in non-GitHub platforms the last compatible version is v1
+      # This older version uses a different upload method that is compatible with Gitea's artifact system.
       - name: Upload PDF artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v1
         with:
           name: my-pdf-artifact
           path: folder_contents.pdf
