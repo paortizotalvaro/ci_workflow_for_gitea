@@ -100,7 +100,7 @@ jobs:
       # but in non-GitHub platforms the last compatible version is v1
       # This older version uses a different upload method that is compatible with Gitea's artifact system.
       - name: Upload PDF artifact
-        uses: actions/upload-artifact@v1
+        uses: actions/upload-artifact@v3
         with:
           name: my-pdf-artifact
           path: folder_contents.pdf
