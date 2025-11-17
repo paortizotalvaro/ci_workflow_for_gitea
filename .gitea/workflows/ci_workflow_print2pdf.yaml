@@ -72,7 +72,7 @@ jobs:
           pip list
           echo "Check the list above to ensure your 'print2pdf' package and its dependencies (e.g., weasyprint, fpdf, etc.) are present."
 
-      # 5. Run the Target's script
+      # 5. Run the Tool's script
       # This runs the __main__.py file from the installed package
       - name: Run PDF script
         run: |
@@ -95,6 +95,24 @@ jobs:
             exit 1
           }
 
+      # 6. Upload the PDF as an artifact
+      - name: Upload PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-pdf-artifact
+          path: folder_contents.pdf
+
+      # 6.1. Actively verify the upload
+      - name: Verify Artifact Upload
+        run: |
+          # This 'if' statement actively checks the output of the 'upload_step'
+          if ("${{ steps.upload_step.outputs.artifact-id }}") {
+            echo "Upload confirmed! Artifact ID is: ${{ steps.upload_step.outputs.artifact-id }}"
+          } else {
+            echo "::error::Upload failed! The upload step ran but did not return an artifact ID."
+            exit 1
+          }
+
 # For github:
 # This repo is the caller: it calls a "reusable workflow" from another repo
 # Key benefit: the reusable workflow runs in the context of the caller
@@ -104,15 +122,3 @@ jobs:
 
 
 
-## 3.1. Verify PDF Creation
-#      - name: Verify Step 3 - PDF Creation
-#        run: |
-#          echo "Verifying that the print2pdf tool ran successfully."
-#          echo "Checking for 'output.pdf' in the workspace..."
-#          if (Test-Path ${{ gitea.workspace }}\output.pdf) {
-#            echo "SUCCESS: 'output.pdf' was found!"
-#            dir ${{ gitea.workspace }}\output.pdf
-#          } else {
-#            echo "FAILURE: 'output.pdf' was NOT found."
-#            exit 1
-#          }
