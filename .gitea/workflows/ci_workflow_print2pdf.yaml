@@ -2,7 +2,7 @@
 # This repo will pull the contents of another repo and run them
 
 name: Print contents to a pdf file
-run-name: ${{ gitea.actor }} is triggering the repo print2pdf 🚀
+run-name: ${{ gitea.actor }} is triggering the repo print2pdf 🐧🚀
 on: 
   push:
     branches: [ main ]
@@ -45,6 +45,32 @@ jobs:
         uses: actions/setup-python@v4
         with:
           python-version: '3.14' # Or whatever version you need
+
+      # 3.1. Verify Python Setup
+      - name: Verify Python Setup
+        run: |
+          echo "Python setup step has completed."
+          echo "Verifying the installed Python version:"
+          python --version
+          echo "Verifying pip is available:"
+          pip --version
+
+      # 4. Install ./tools and its dependencies
+      # This step runs pip inside the 'tools' directory
+          # 'pip install .' reads the pyproject.toml in the
+          # current directory and installs its dependencies.      
+      - name: Install PDF script dependencies
+        run: |
+          echo "Installing dependencies from .\tools\pyproject.toml"
+          pip install .\tools
+
+      # 4.1. Verify Package Installation
+      - name: Verify Package Installation
+        run: |
+          echo "Verifying that the pip install step completed."
+          echo "Listing all installed Python packages in the environment:"
+          pip list
+          echo "Check the list above to ensure your 'print2pdf' package and its dependencies (e.g., weasyprint, fpdf, etc.) are present."
 
 # For github:
 # This repo is the caller: it calls a "reusable workflow" from another repo
