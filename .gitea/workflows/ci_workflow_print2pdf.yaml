@@ -101,19 +101,23 @@ jobs:
       # and higher versions are not compatible with non-GitHub platforms.
       - name: Commit and Push PDF
         run: |
+          # This line ensures the script stops on the first error
+          $ErrorActionPreference = "Stop"
+
           echo "Configuring git user..."
           git config --global user.name "Gitea Workflow"
           git config --global user.email "workflow@gitea.local"
           
-          echo "Adding PDF to git..."
-          git add folder_contents.pdf
+          echo "Force-adding PDF to git (in case it's in .gitignore)..."
+          git add -f folder_contents.pdf
           
           echo "Committing the new file..."
           # The [skip ci] is crucial to prevent the workflow from re-running!
           git commit -m "Add generated PDF [skip ci]"
           
           echo "Pushing commit to the repo..."
-          git 
+          # Being explicit about the remote (origin) and branch (main)
+          git push origin main
           
           echo "----------------------------------------"
           echo "SUCCESS: The push was successful."
