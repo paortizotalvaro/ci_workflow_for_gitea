@@ -73,11 +73,11 @@ jobs:
           echo "Check the list above to ensure your 'print2pdf' package and its dependencies (e.g., weasyprint, fpdf, etc.) are present."
 
       # 5. Run the Target's script
+      # This runs the __main__.py file from the installed package
       - name: Run PDF script
         run: |
-          echo "Running Python script from .\tools"
-          # Now it runs with all its dependencies installed
-          python .\tools\print_pdf.py
+          echo "Running Python package 'print2pdf' as a module"
+          python -m print2pdf
 
       # 5.1. Verify PDF Creation
       - name: Verify PDF Creation
