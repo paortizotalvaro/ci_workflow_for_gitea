@@ -95,6 +95,30 @@ jobs:
             exit 1
           }
 
+      # 6. Commit and push the generated PDF
+      # This is not ideal because it can cause infinite loops,
+      # it is done here because the runner does not support the runtime of upload-artifact v1
+      # and higher versions are not compatible with non-GitHub platforms.
+      - name: Commit and Push PDF
+        run: |
+          echo "Configuring git user..."
+          git config --global user.name "Gitea Workflow"
+          git config --global user.email "workflow@gitea.local"
+          
+          echo "Adding PDF to git..."
+          git add folder_contents.pdf
+          
+          echo "Committing the new file..."
+          # The [skip ci] is crucial to prevent the workflow from re-running!
+          git commit -m "Add generated PDF [skip ci]"
+          
+          echo "Pushing commit to the repo..."
+          git 
+          
+          echo "----------------------------------------"
+          echo "SUCCESS: The push was successful."
+          echo "The 'folder_contents.pdf' file is now in your repository."
+
       # 6. Upload the PDF as an artifact
       # in github uses: actions/upload-artifact@v4
       # but in non-GitHub platforms the last compatible version is v1
@@ -119,29 +143,7 @@ jobs:
       #       exit 1
       #     }
 
-      # 6. Commit and push the generated PDF
-      # This is not ideal because it can cause infinite loops,
-      # it is done here because the runner does not support the runtime of upload-artifact v1
-      # and higher versions are not compatible with non-GitHub platforms.
-      - name: Commit and Push PDF
-        run: |
-          echo "Configuring git user..."
-          git config --global user.name "Gitea Workflow"
-          git config --global user.email "workflow@gitea.local"
-          
-          echo "Adding PDF to git..."
-          git add folder_contents.pdf
-          
-          echo "Committing the new file..."
-          # The [skip ci] is crucial to prevent the workflow from re-running!
-          git commit -m "Add generated PDF [skip ci]"
-          
-          echo "Pushing commit to the repo..."
-          git 
-          
-          echo "----------------------------------------"
-          echo "SUCCESS: The push was successful."
-          echo "The 'folder_contents.pdf' file is now in your repository."
+
 
 # For github:
 # This repo is the caller: it calls a "reusable workflow" from another repo
